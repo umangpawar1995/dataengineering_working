@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Core Colors */
+    --color-background: #0D1117; /* GitHub-inspired dark background */
+    --color-foreground: #F0F6FC; /* High contrast white */
+    --color-border: rgba(139, 148, 158, 0.2); /* Subtle gray border */
+    --color-input: #161B22; /* Surface color for inputs */
+    --color-ring: #9D4EDD; /* Primary purple for focus rings */
+    
+    /* Card Colors */
+    --color-card: #161B22; /* Surface color */
+    --color-card-foreground: #F0F6FC; /* High contrast white */
+    
+    /* Popover Colors */
+    --color-popover: #161B22; /* Surface color */
+    --color-popover-foreground: #F0F6FC; /* High contrast white */
+    
+    /* Muted Colors */
+    --color-muted: #21262D; /* Darker surface for muted elements */
+    --color-muted-foreground: #8B949E; /* Muted gray text */
+    
+    /* Primary Colors */
+    --color-primary: #9D4EDD; /* Core brand purple */
+    --color-primary-foreground: #FFFFFF; /* White text on purple */
+    
+    /* Secondary Colors */
+    --color-secondary: #7B2CBF; /* Deeper purple */
+    --color-secondary-foreground: #FFFFFF; /* White text on secondary */
+    
+    /* Accent Colors */
+    --color-accent: #C77DFF; /* Lighter purple */
+    --color-accent-foreground: #0D1117; /* Dark text on light accent */
+    
+    /* Destructive Colors */
+    --color-destructive: #DA3633; /* Clear red for errors */
+    --color-destructive-foreground: #FFFFFF; /* White text on red */
+    
+    /* Success Colors */
+    --color-success: #238636; /* GitHub-inspired green */
+    --color-success-foreground: #FFFFFF; /* White text on green */
+    
+    /* Warning Colors */
+    --color-warning: #D29922; /* Warm amber */
+    --color-warning-foreground: #0D1117; /* Dark text on warning */
+    
+    /* Error Colors */
+    --color-error: #DA3633; /* Clear red for errors */
+    --color-error-foreground: #FFFFFF; /* White text on error */
+    
+    /* Surface Colors */
+    --color-surface: #161B22; /* Elevated surface color */
+    --color-surface-foreground: #F0F6FC; /* High contrast white */
+    
+    /* Text Colors */
+    --color-text-primary: #F0F6FC; /* High contrast white */
+    --color-text-secondary: #8B949E; /* Muted gray */
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(22, 27, 34, 0.8); /* Semi-transparent surface */
+    --glass-border: rgba(157, 78, 221, 0.2); /* Purple glass border */
+  }
+  
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+  }
+  
+  code, pre {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer components {
+  /* Glassmorphism Card */
+  .glass-card {
+    @apply bg-[var(--glass-bg)] backdrop-blur-md border border-[var(--glass-border)] rounded-lg;
+  }
+  
+  /* Smooth transitions */
+  .transition-smooth {
+    @apply transition-all duration-150 ease-out;
+  }
+  
+  .transition-modal {
+    @apply transition-all duration-300 ease-in-out;
+  }
+  
+  /* Hover effects */
+  .hover-lift {
+    @apply hover:scale-105 transition-smooth;
+  }
+  
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+  }
+  
+  /* Shimmer loading effect */
+  .shimmer {
+    @apply relative overflow-hidden;
+  }
+  
+  .shimmer::before {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent;
+  }
+  
+  /* Pulse effect for status indicators */
+  .pulse-soft {
+    @apply animate-pulse;
+    animation-duration: 2s;
+  }
+}
+
+@layer utilities {
+  /* Custom animations */
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    .transition-smooth,
+    .transition-modal,
+    .hover-lift,
+    .shimmer::before,
+    .pulse-soft {
+      @apply transition-none animate-none;
+    }
+  }
+  
+  /* Custom shadows for dark theme */
+  .shadow-dark-sm {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+  
+  .shadow-dark-md {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  
+  .shadow-dark-lg {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+}
