@@ -56,7 +56,7 @@ const BlogDetail = () => {
   return (
     <div className="min-h-screen bg-gray-900">
       <MainHeader />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 pt-24 pb-8">
         <Link to="/blog" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-6">
           <ArrowLeft size={18} className="mr-2" /> Back to Blog
         </Link>

@@ -36,23 +36,7 @@ const BlogFilters = ({
             </span>
           </div>
           
-          {/* View Mode Toggle */}
-          <div className="hidden sm:flex items-center space-x-1 bg-muted rounded-lg p-1">
-            {viewModes?.map((mode) => (
-              <button
-                key={mode?.value}
-                onClick={() => onViewModeChange(mode?.value)}
-                className={`p-2 rounded-md transition-smooth focus-ring ${
-                  viewMode === mode?.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-text-secondary hover:text-foreground hover:bg-background'
-                }`}
-                aria-label={`Switch to ${mode?.value} view`}
-              >
-                <Icon name={mode?.icon} size={16} />
-              </button>
-            ))}
-          </div>
+          {/* View mode toggle removed for simplicity */}
         </div>
 
         {/* Right Section - Sort + Search + Tech + Write */}
@@ -95,43 +79,20 @@ const BlogFilters = ({
             </div>
           </div>
 
-          {/* Write Article Button */}
-          {isAuthenticated && (
-            <Button
-              variant="default"
-              size="sm"
-              iconName="PenTool"
-              iconPosition="left"
-              onClick={onWriteArticle}
-              className="sm:ml-4"
-            >
-              Write Article
-            </Button>
-          )}
+          {/* Write Article Button (always visible; triggers auth when needed) */}
+          <Button
+            variant="default"
+            size="sm"
+            iconName="PenTool"
+            iconPosition="left"
+            onClick={onWriteArticle}
+            className="sm:ml-4"
+          >
+            Write Article
+          </Button>
         </div>
       </div>
-      {/* Mobile View Mode Toggle */}
-      <div className="sm:hidden mt-4 pt-4 border-t border-border">
-        <div className="flex items-center justify-between">
-          <span className="text-text-secondary text-sm font-medium">View:</span>
-          <div className="flex items-center space-x-1 bg-muted rounded-lg p-1">
-            {viewModes?.map((mode) => (
-              <button
-                key={mode?.value}
-                onClick={() => onViewModeChange(mode?.value)}
-                className={`p-2 rounded-md transition-smooth focus-ring ${
-                  viewMode === mode?.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-text-secondary hover:text-foreground hover:bg-background'
-                }`}
-                aria-label={`Switch to ${mode?.value} view`}
-              >
-                <Icon name={mode?.icon} size={16} />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* Mobile view toggle removed */}
     </div>
   );
 };

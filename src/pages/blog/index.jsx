@@ -11,6 +11,7 @@ import { blogService } from '../../services/blogService';
 import AuthenticationPrompt from '../../components/ui/AuthenticationPrompt';
 import MainHeader from '../../components/ui/MainHeader';
 import SubmitBlogModal from './components/SubmitBlogModal';
+import AuthModal from '../../components/ui/AuthModal';
 
 const BlogPage = () => {
   const { user, loading: authLoading } = useAuth()
@@ -26,6 +27,7 @@ const BlogPage = () => {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const [showSubmit, setShowSubmit] = useState(false)
+  const [showAuth, setShowAuth] = useState(false)
 
   useEffect(() => {
     loadBlogs(true) // Reset on filter change
@@ -132,7 +134,7 @@ const BlogPage = () => {
                 onChange={handleFilterChange}
                 isAuthenticated={!!user}
                 totalPosts={blogs?.length || 0}
-                onWriteArticle={() => setShowSubmit(true)}
+                onWriteArticle={() => (user ? setShowSubmit(true) : setShowAuth(true))}
               />
             </motion.div>
 
@@ -208,6 +210,9 @@ const BlogPage = () => {
       </div>
       {showSubmit && (
         <SubmitBlogModal open={showSubmit} onClose={() => setShowSubmit(false)} onSubmitted={() => setShowSubmit(false)} />
+      )}
+      {showAuth && (
+        <AuthModal open={showAuth} onClose={() => setShowAuth(false)} initialMode="login" />
       )}
     </div>
   )

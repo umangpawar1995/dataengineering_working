@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, ThumbsUp, ThumbsDown, User, Clock, Bookmark } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
+import AuthModal from '../../../components/ui/AuthModal';
 import { questionService } from '../../../services/questionService';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -12,6 +13,7 @@ const QuestionCard = ({ question, onVote }) => {
   const [isVoting, setIsVoting] = useState(false)
   const [bookmarking, setBookmarking] = useState(false)
   const [bookmarked, setBookmarked] = useState(false)
+  const [showAuth, setShowAuth] = useState(false)
 
   useEffect(() => {
     if (user && question?.id) {
@@ -29,7 +31,7 @@ const QuestionCard = ({ question, onVote }) => {
   }
 
   const toggleBookmark = async () => {
-    if (!user) return
+    if (!user) { setShowAuth(true); return }
     setBookmarking(true)
     try {
       const res = await questionService.toggleBookmark(question.id)
@@ -40,7 +42,7 @@ const QuestionCard = ({ question, onVote }) => {
   }
 
   const handleVote = async (voteType) => {
-    if (!user) return
+    if (!user) { setShowAuth(true); return }
     
     setIsVoting(true)
     try {
@@ -88,6 +90,7 @@ const QuestionCard = ({ question, onVote }) => {
   }
 
   return (
+    <>
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -241,6 +244,10 @@ const QuestionCard = ({ question, onVote }) => {
         )}
       </div>
     </motion.div>
+    {showAuth && (
+      <AuthModal open={showAuth} onClose={() => setShowAuth(false)} initialMode="login" />
+    )}
+    </>
   )
 }
 

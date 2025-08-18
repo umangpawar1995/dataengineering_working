@@ -45,6 +45,51 @@ export const questionService = {
     return data || [];
   },
 
+  // Get approved questions with exact count and pagination (range)
+  async getApprovedQuestionsWithCount(filters = {}) {
+    const page = Number(filters?.page) || 1;
+    const pageSize = Number(filters?.pageSize) || 20;
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    let query = supabase?.from('questions')?.select(`
+        id,
+        title,
+        question_text,
+        answer_text,
+        difficulty,
+        tech_stack,
+        upvotes,
+        downvotes,
+        created_at,
+        categories (
+          id,
+          name,
+          color_code
+        ),
+        user_profiles:author_id (
+          id,
+          full_name
+        )
+      `, { count: 'exact' })?.eq('status', 'approved')?.order('created_at', { ascending: false })?.range(from, to);
+
+    if (filters?.techStack && filters?.techStack !== 'all') {
+      query = query?.eq('tech_stack', filters?.techStack);
+    }
+
+    if (filters?.difficulty && filters?.difficulty !== 'all') {
+      query = query?.eq('difficulty', filters?.difficulty);
+    }
+
+    if (filters?.search) {
+      query = query?.or(`title.ilike.%${filters?.search}%,question_text.ilike.%${filters?.search}%`);
+    }
+
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { data: data || [], count: count || 0 };
+  },
+
   // Get user's contributed questions
   async getUserQuestions() {
     const { data: userRes } = await supabase.auth.getUser()

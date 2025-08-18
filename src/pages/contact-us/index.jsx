@@ -4,6 +4,7 @@ import { Send, Mail, MessageSquare, Phone, MapPin } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { contactService } from '../../services/contactService';
 import MainHeader from '../../components/ui/MainHeader';
+import FaqModal from './components/FaqModal';
 
 const ContactUs = () => {
   const { user } = useAuth()
@@ -17,6 +18,7 @@ const ContactUs = () => {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
+  const [showFaq, setShowFaq] = useState(false)
 
   const handleChange = (e) => {
     setFormData({
@@ -136,7 +138,7 @@ const ContactUs = () => {
               <p className="text-gray-400 mb-4">
                 Check out our FAQ section for quick answers to common questions.
               </p>
-              <button className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
+              <button onClick={() => setShowFaq(true)} className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
                 Visit FAQ →
               </button>
             </div>
@@ -269,6 +271,7 @@ const ContactUs = () => {
           </motion.div>
         </div>
       </div>
+      {showFaq && <FaqModal open={showFaq} onClose={() => setShowFaq(false)} />}
     </div>
   );
 }

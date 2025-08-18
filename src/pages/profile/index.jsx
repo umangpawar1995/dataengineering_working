@@ -135,6 +135,7 @@ const UserContent = () => {
   const [blogs, setBlogs] = useState([])
   const [bookmarkedQuestions, setBookmarkedQuestions] = useState([])
   const [bookmarkedBlogs, setBookmarkedBlogs] = useState([])
+  const [myAsked, setMyAsked] = useState([])
   const [preview, setPreview] = useState({ open: false, item: null })
   const [blogPreview, setBlogPreview] = useState({ open: false, item: null })
 
@@ -142,17 +143,20 @@ const UserContent = () => {
     const load = async () => {
       const { questionService } = await import('../../services/questionService')
       const { blogService } = await import('../../services/blogService')
+      const { userQuestionService } = await import('../../services/userQuestionService')
       try {
-        const [myQ, myB, bmQ, bmB] = await Promise.all([
+        const [myQ, myB, bmQ, bmB, asked] = await Promise.all([
           questionService.getUserQuestions(),
           blogService.getUserBlogs(),
           questionService.getMyBookmarkedQuestions(),
-          blogService.getMyBookmarkedBlogs()
+          blogService.getMyBookmarkedBlogs(),
+          userQuestionService.getMyQuestions()
         ])
         setQuestions(myQ)
         setBlogs(myB)
         setBookmarkedQuestions(bmQ)
         setBookmarkedBlogs(bmB)
+        setMyAsked(asked)
       } catch (_) {}
     }
     load()
@@ -169,12 +173,26 @@ const UserContent = () => {
         <TabButton id="blogs">My Blogs</TabButton>
         <TabButton id="bmq">Bookmarked Questions</TabButton>
         <TabButton id="bmb">Bookmarked Blogs</TabButton>
+        <TabButton id="asked">Asked (to Admin)</TabButton>
       </div>
 
       {tab === 'questions' && <SimpleList items={questions} type="question" onOpen={(it)=>setPreview({ open:true, item: it })} />}
       {tab === 'blogs' && <SimpleList items={blogs} type="blog" onOpen={(it)=>setBlogPreview({ open:true, item: it })} />}
       {tab === 'bmq' && <SimpleList items={bookmarkedQuestions} type="question" onOpen={(it)=>setPreview({ open:true, item: it })} />}
       {tab === 'bmb' && <SimpleList items={bookmarkedBlogs} type="blog" />}
+      {tab === 'asked' && (
+        <div className="space-y-2">
+          {myAsked?.length ? myAsked.map((it) => (
+            <div key={it.id} className="bg-gray-800/40 border border-gray-700/40 rounded p-3">
+              <div className="text-gray-200 font-medium">{it.title}</div>
+              <div className="text-gray-400 text-sm">Status: {it.status}</div>
+              {it.admin_reply && (
+                <div className="mt-2 text-gray-300 text-sm">Admin Reply: {it.admin_reply}</div>
+              )}
+            </div>
+          )) : <p className="text-gray-400">No items</p>}
+        </div>
+      )}
 
       {preview.open && (
         <QuestionPreviewModal open={preview.open} question={preview.item} onClose={()=>setPreview({ open:false, item:null })} onSaved={() => {

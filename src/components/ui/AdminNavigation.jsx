@@ -32,6 +32,7 @@ const AdminNavigation = ({ isCollapsed = false, onToggleCollapse, activeTab, set
         { label: 'Questions', tab: 'questions', icon: 'HelpCircle' },
         { label: 'Blog Posts', tab: 'blog', icon: 'BookOpen' },
         { label: 'Pending Approval', tab: 'moderation', icon: 'Clock' },
+        { label: 'User Questions', tab: 'user-questions', icon: 'MessageSquare' },
       ]
     },
     {

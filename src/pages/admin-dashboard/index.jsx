@@ -19,6 +19,7 @@ import ContentTable from './components/ContentTable';
 import ContentFilters from './components/ContentFilters';
 import AddQuestionModal from './components/AddQuestionModal';
 import ModerationPreviewModal from './components/ModerationPreviewModal';
+import UserQuestionsAdmin from './components/UserQuestionsAdmin';
 
 const AdminDashboard = () => {
   const { user, userProfile, loading: authLoading } = useAuth()
@@ -296,6 +297,13 @@ const AdminDashboard = () => {
               </motion.div>
             </div>
           </div>
+        )}
+
+        {activeTab === 'user-questions' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <h2 className="text-xl text-white font-semibold mb-4">User Questions</h2>
+            <UserQuestionsAdmin />
+          </motion.div>
         )}
 
         {/* Content Moderation */}

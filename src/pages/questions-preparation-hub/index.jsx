@@ -11,6 +11,7 @@ import SortDropdown from './components/SortDropdown';
 import AuthenticationPrompt from '../../components/ui/AuthenticationPrompt';
 import MainHeader from '../../components/ui/MainHeader';
 import SubmitQuestionModal from './components/SubmitQuestionModal';
+import AskQuestionModal from './components/AskQuestionModal';
 
 const QuestionsPreparationHub = () => {
   const { user, loading: authLoading } = useAuth()
@@ -24,40 +25,84 @@ const QuestionsPreparationHub = () => {
     sortBy: 'newest'
   })
   const [showSubmit, setShowSubmit] = useState(false)
+  const [page, setPage] = useState(1)
+  const pageSize = 20
+  const [totalCount, setTotalCount] = useState(0)
+  const [searchDraft, setSearchDraft] = useState('')
+  const [showAsk, setShowAsk] = useState(false)
 
   useEffect(() => {
-    // read tech from query param
+    // read tech from query param once
     const params = new URLSearchParams(window.location.search)
     const tech = params.get('tech')
-    if (tech && filters.techStack !== tech) {
+    if (tech) {
       setFilters(prev => ({ ...prev, techStack: tech }))
     }
+  }, [])
+
+  // Debounce search input to avoid fetching on every keystroke
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setPage(1)
+      setFilters(prev => ({ ...prev, search: (searchDraft || '').trim() }))
+    }, 400)
+    return () => clearTimeout(handler)
+  }, [searchDraft])
+
+  useEffect(() => {
     loadQuestions()
-  }, [filters, user])
+  }, [filters, user, page])
 
   const loadQuestions = async () => {
     try {
       setLoading(true)
       setError(null)
       
-      const questionFilters = {
-        techStack: filters.techStack,
-        difficulty: filters.difficulty,
-        search: filters.search,
-        // Limit questions for non-authenticated users
-        limit: !user ? 15 : undefined
+      // Guests: limited preview; Authenticated: paginated
+      let data = []
+      let count = 0
+      if (!user) {
+        const questionFilters = {
+          techStack: filters.techStack,
+          difficulty: filters.difficulty,
+          search: filters.search,
+          limit: 15
+        }
+        data = await questionService.getApprovedQuestions(questionFilters)
+        count = data?.length || 0
+      } else {
+        const { data: rows, count: total } = await questionService.getApprovedQuestionsWithCount({
+          techStack: filters.techStack,
+          difficulty: filters.difficulty,
+          search: filters.search,
+          page,
+          pageSize
+        })
+        data = rows
+        count = total
       }
-      
-      const data = await questionService.getApprovedQuestions(questionFilters)
       
       // Sort questions based on sortBy filter
       let sortedData = [...data]
+
+      const difficultyRank = (d) => {
+        if (!d) return 999
+        const m = { beginner: 1, intermediate: 2, advanced: 3 }
+        return m[d] ?? 999
+      }
+
       switch (filters.sortBy) {
         case 'oldest':
           sortedData.sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
           break
         case 'mostLiked':
           sortedData.sort((a, b) => (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes))
+          break
+        case 'difficulty-asc':
+          sortedData.sort((a, b) => difficultyRank(a.difficulty) - difficultyRank(b.difficulty))
+          break
+        case 'difficulty-desc':
+          sortedData.sort((a, b) => difficultyRank(b.difficulty) - difficultyRank(a.difficulty))
           break
         case 'newest':
         default:
@@ -66,6 +111,7 @@ const QuestionsPreparationHub = () => {
       }
       
       setQuestions(sortedData)
+      setTotalCount(count)
     } catch (err) {
       setError('Failed to load questions. Please try again later.')
     } finally {
@@ -75,6 +121,7 @@ const QuestionsPreparationHub = () => {
 
   const handleFilterChange = (newFilters) => {
     setFilters(prev => ({ ...prev, ...newFilters }))
+    setPage(1)
   }
 
   const handleVote = async (questionId, voteType) => {
@@ -91,12 +138,12 @@ const QuestionsPreparationHub = () => {
     }
   }
 
-  if (authLoading || loading) {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600 mx-auto"></div>
-          <p className="text-white mt-4">Loading questions...</p>
+          <p className="text-white mt-4">Loading...</p>
         </div>
       </div>
     )
@@ -130,8 +177,9 @@ const QuestionsPreparationHub = () => {
             className="flex flex-col lg:flex-row gap-4 items-center justify-between"
           >
             <SearchBar
-              value={filters.search}
-              onChange={(search) => handleFilterChange({ search })}
+              searchQuery={searchDraft}
+              onSearchChange={(search) => setSearchDraft(search)}
+              onSearch={(term) => { setSearchDraft(term || ''); setPage(1); setFilters(prev => ({ ...prev, search: (term || '').trim() })); }}
               placeholder="Search questions..."
             />
             <div className="flex gap-4 items-stretch">
@@ -202,12 +250,42 @@ const QuestionsPreparationHub = () => {
             )}
 
             {/* Questions Grid */}
+            <div className="flex items-center justify-between mb-4">
+              <div />
+              {user && (
+                <button onClick={() => setShowAsk(true)} className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg">Ask a Question</button>
+              )}
+            </div>
+
             <QuestionGrid
               questions={questions}
               loading={loading}
               onVote={handleVote}
               user={user}
             />
+
+            {/* Pagination (authenticated users) */}
+            {user && totalCount > pageSize && (
+              <div className="mt-8 flex items-center justify-center gap-3">
+                <button
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className={`px-4 py-2 rounded bg-gray-800 text-white border border-gray-700 ${page===1?'opacity-50 cursor-not-allowed':''}`}
+                >
+                  Prev
+                </button>
+                <span className="text-gray-300 text-sm">
+                  Page {page} of {Math.max(1, Math.ceil(totalCount / pageSize))}
+                </span>
+                <button
+                  onClick={() => setPage(p => p + 1)}
+                  disabled={page >= Math.ceil(totalCount / pageSize)}
+                  className={`px-4 py-2 rounded bg-gray-800 text-white border border-gray-700 ${page>=Math.ceil(totalCount/pageSize)?'opacity-50 cursor-not-allowed':''}`}
+                >
+                  Next
+                </button>
+              </div>
+            )}
 
             {/* Authentication Prompt for Non-Users */}
             {!user && questions?.length >= 15 && (
@@ -233,6 +311,9 @@ const QuestionsPreparationHub = () => {
             {/* Contribute CTA moved to left sidebar; modal remains here */}
             {showSubmit && (
               <SubmitQuestionModal open={showSubmit} onClose={() => setShowSubmit(false)} onSubmitted={() => setShowSubmit(false)} />
+            )}
+            {showAsk && (
+              <AskQuestionModal open={showAsk} onClose={() => setShowAsk(false)} onSubmitted={() => setShowAsk(false)} />
             )}
           </motion.div>
         </div>

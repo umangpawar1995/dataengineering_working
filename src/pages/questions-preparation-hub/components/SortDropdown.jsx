@@ -7,41 +7,35 @@ const SortDropdown = ({ currentSort, onSortChange }) => {
   const dropdownRef = useRef(null);
 
   const sortOptions = [
-    { 
-      value: 'relevance', 
-      label: 'Most Relevant', 
-      icon: 'Target',
-      description: 'Best match for your search'
-    },
-    { 
-      value: 'popularity', 
-      label: 'Most Popular', 
-      icon: 'TrendingUp',
-      description: 'Highest voted questions'
-    },
-    { 
-      value: 'newest', 
-      label: 'Newest First', 
+    {
+      value: 'newest',
+      label: 'Newest First',
       icon: 'Clock',
       description: 'Recently added questions'
     },
-    { 
-      value: 'difficulty-asc', 
-      label: 'Difficulty: Easy to Hard', 
+    {
+      value: 'oldest',
+      label: 'Oldest First',
+      icon: 'Clock',
+      description: 'Oldest questions first'
+    },
+    {
+      value: 'mostLiked',
+      label: 'Most Liked',
+      icon: 'TrendingUp',
+      description: 'Highest voted questions'
+    },
+    {
+      value: 'difficulty-asc',
+      label: 'Difficulty: Easy to Hard',
       icon: 'ArrowUp',
       description: 'Start with easier questions'
     },
-    { 
-      value: 'difficulty-desc', 
-      label: 'Difficulty: Hard to Easy', 
+    {
+      value: 'difficulty-desc',
+      label: 'Difficulty: Hard to Easy',
       icon: 'ArrowDown',
       description: 'Challenge yourself first'
-    },
-    { 
-      value: 'company', 
-      label: 'Company Name', 
-      icon: 'Building',
-      description: 'Alphabetical by company'
     }
   ];
 
